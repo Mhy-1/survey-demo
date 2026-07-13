@@ -114,12 +114,8 @@ export const getClientProgress = async (clientName: string): Promise<ClientProgr
 /**
  * Get all clients
  */
-export const getClients = async (): Promise<Array<{ client_name: string; survey_count: number }>> => {
-  const clients = await clientApi.getClients();
-  return clients.map(c => ({
-    client_name: c.name,
-    survey_count: c.totalSurveys,
-  }));
+export const getClients = async () => {
+  return clientApi.getClients();
 };
 
 export default {

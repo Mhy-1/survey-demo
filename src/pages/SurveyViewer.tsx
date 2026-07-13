@@ -1,12 +1,13 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { useParams } from 'react-router-dom'
+import { useQuery } from '@tanstack/react-query'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Badge } from '@/components/ui/badge'
-import { 
+import {
   ArrowLeft,
   ArrowRight,
   CheckCircle,
@@ -18,97 +19,32 @@ import {
   Calendar
 } from 'lucide-react'
 import { formatDate } from '@/lib/utils'
-
-// Mock survey data
-const mockSurvey = {
-  id: '1',
-  title: 'استطلاع رضا العملاء - Q1 2024',
-  description: 'نقدر وقتك في ملء هذا الاستطلاع. هدفنا هو تحسين خدماتنا بناءً على آرائك القيمة.',
-  welcome_message: 'مرحباً بك في استطلاع رضا العملاء. سيستغرق هذا الاستطلاع حوالي 10 دقائق.',
-  thank_you_message: 'شكراً لك على وقتك! آراؤك مهمة جداً لنا.',
-  survey_type: 'external',
-  client_name: 'شركة النخيل',
-  status: 'active',
-  total_responses: 45,
-  completed_responses: 42,
-  total_views: 67,
-  created_at: '2024-01-15T10:30:00Z',
-  end_date: '2024-02-15T23:59:59Z',
-  estimated_time: '10 دقائق',
-  show_progress_bar: true,
-}
-
-const mockQuestions = [
-  {
-    id: '1',
-    question_text: 'ما هو تقييمك العام لخدماتنا؟',
-    question_type: 'rating',
-    is_required: true,
-    order_index: 1,
-    options: { min: 1, max: 5, labels: ['سيء جداً', 'ممتاز'] }
-  },
-  {
-    id: '2',
-    question_text: 'ما هي الخدمة التي استخدمتها مؤخراً؟',
-    question_type: 'single_choice',
-    is_required: true,
-    order_index: 2,
-    options: {
-      choices: [
-        'الخدمات التقنية',
-        'الدعم الفني',
-        'الاستشارات',
-        'التدريب',
-        'أخرى'
-      ]
-    }
-  },
-  {
-    id: '3',
-    question_text: 'ما هي نقاط القوة في خدماتنا؟ (يمكن اختيار أكثر من خيار)',
-    question_type: 'multiple_choice',
-    is_required: false,
-    order_index: 3,
-    options: {
-      choices: [
-        'سرعة الاستجابة',
-        'جودة الخدمة',
-        'الأسعار المناسبة',
-        'الموظفين المهنيين',
-        'سهولة الوصول',
-        'الدعم المستمر'
-      ]
-    }
-  },
-  {
-    id: '4',
-    question_text: 'ما هي اقتراحاتك لتحسين خدماتنا؟',
-    question_type: 'textarea',
-    is_required: false,
-    order_index: 4,
-    options: {}
-  },
-  {
-    id: '5',
-    question_text: 'هل تنصح الآخرين بخدماتنا؟',
-    question_type: 'yes_no',
-    is_required: true,
-    order_index: 5,
-    options: {}
-  }
-]
+import { getSurveyById } from '@/services/api/survey.service'
+import { getQuestions } from '@/services/api/question.service'
 
 export default function SurveyViewer() {
   const { id } = useParams()
-  const [survey, setSurvey] = useState(mockSurvey)
-  const [questions, setQuestions] = useState(mockQuestions)
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0)
   const [answers, setAnswers] = useState<Record<string, any>>({})
   const [isCompleted, setIsCompleted] = useState(false)
   const [isStarted, setIsStarted] = useState(false)
 
-  const currentQuestion = questions[currentQuestionIndex]
-  const progress = ((currentQuestionIndex + 1) / questions.length) * 100
+  const { data: survey, isError: isSurveyError } = useQuery({
+    queryKey: ['employee-survey', id],
+    queryFn: () => getSurveyById(id as string),
+    enabled: !!id,
+    retry: false,
+  })
+
+  const { data: fetchedQuestions, isLoading: isQuestionsLoading } = useQuery({
+    queryKey: ['employee-survey-questions', id],
+    queryFn: () => getQuestions(id as string),
+    enabled: !!id,
+  })
+
+  const questions = [...(fetchedQuestions || [])].sort((a: any, b: any) => (a.order_index || 0) - (b.order_index || 0))
+  const currentQuestion = questions[currentQuestionIndex] as any
+  const progress = questions.length > 0 ? ((currentQuestionIndex + 1) / questions.length) * 100 : 0
 
   const handleAnswerChange = (questionId: string, value: any) => {
     setAnswers(prev => ({
@@ -162,7 +98,7 @@ export default function SurveyViewer() {
 
       case 'rating':
         return (
-          <div className="flex justify-center space-x-2">
+          <div className="flex flex-wrap justify-center gap-2">
             {[1, 2, 3, 4, 5].map((rating) => (
               <button
                 key={rating}
@@ -178,6 +114,66 @@ export default function SurveyViewer() {
             ))}
           </div>
         )
+
+      case 'rating_scale': {
+        const min = question.options?.min ?? 1
+        const max = question.options?.max ?? 5
+        const scaleValues = Array.from({ length: max - min + 1 }, (_, i) => min + i)
+        const minLabel = question.options?.labels?.[min]
+        const maxLabel = question.options?.labels?.[max]
+        return (
+          <div className="w-full space-y-3">
+            <div className="flex flex-wrap justify-center gap-2">
+              {scaleValues.map((value) => (
+                <button
+                  key={value}
+                  onClick={() => handleAnswerChange(question.id, value)}
+                  className={`w-12 h-12 rounded-full border-2 flex items-center justify-center transition-colors ${
+                    answer === value
+                      ? 'border-primary bg-primary text-primary-foreground'
+                      : 'border-gray-300 hover:border-primary'
+                  }`}
+                >
+                  {value}
+                </button>
+              ))}
+            </div>
+            {(minLabel || maxLabel) && (
+              <div className="flex items-center justify-between text-sm text-muted-foreground">
+                <span>{minLabel}</span>
+                <span>{maxLabel}</span>
+              </div>
+            )}
+          </div>
+        )
+      }
+
+      case 'nps': {
+        const npsValues = Array.from({ length: 11 }, (_, i) => i)
+        return (
+          <div className="w-full space-y-3">
+            <div className="flex flex-wrap justify-center gap-2">
+              {npsValues.map((value) => (
+                <button
+                  key={value}
+                  onClick={() => handleAnswerChange(question.id, value)}
+                  className={`w-10 h-10 rounded-full border-2 flex items-center justify-center text-sm transition-colors ${
+                    answer === value
+                      ? 'border-primary bg-primary text-primary-foreground'
+                      : 'border-gray-300 hover:border-primary'
+                  }`}
+                >
+                  {value}
+                </button>
+              ))}
+            </div>
+            <div className="flex items-center justify-between text-sm text-muted-foreground">
+              <span>غير محتمل إطلاقاً</span>
+              <span>محتمل جداً</span>
+            </div>
+          </div>
+        )
+      }
 
       case 'single_choice':
         return (
@@ -253,6 +249,35 @@ export default function SurveyViewer() {
     }
   }
 
+  if (isSurveyError) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4">
+        <Card className="max-w-md w-full text-center">
+          <CardContent className="pt-6">
+            <div className="mx-auto h-16 w-16 rounded-full bg-red-100 flex items-center justify-center mb-4">
+              <FileText className="h-8 w-8 text-red-600" />
+            </div>
+            <h2 className="text-2xl font-bold mb-2">الاستطلاع غير موجود</h2>
+            <p className="text-muted-foreground">
+              لم نتمكن من العثور على هذا الاستطلاع.
+            </p>
+          </CardContent>
+        </Card>
+      </div>
+    )
+  }
+
+  if (!survey || isQuestionsLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
+          <p className="text-muted-foreground">جاري تحميل الاستطلاع...</p>
+        </div>
+      </div>
+    )
+  }
+
   if (isCompleted) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4">
@@ -263,7 +288,7 @@ export default function SurveyViewer() {
             </div>
             <h2 className="text-2xl font-bold mb-2">شكراً لك!</h2>
             <p className="text-muted-foreground mb-6">
-              {survey.thank_you_message}
+              {(survey as any).thank_you_message || 'نقدر وقتك في ملء هذا الاستطلاع.'}
             </p>
             <div className="space-y-2 text-sm text-muted-foreground">
               <p>تم حفظ إجاباتك بنجاح</p>
@@ -289,16 +314,16 @@ export default function SurveyViewer() {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
-            {survey.welcome_message && (
+            {(survey as any).welcome_message && (
               <div className="bg-blue-50 p-4 rounded-lg">
-                <p className="text-blue-800">{survey.welcome_message}</p>
+                <p className="text-blue-800">{(survey as any).welcome_message}</p>
               </div>
             )}
-            
-            <div className="grid grid-cols-2 gap-4 text-sm">
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
               <div className="flex items-center space-x-2">
                 <Clock className="h-4 w-4 text-muted-foreground" />
-                <span>الوقت المتوقع: {survey.estimated_time}</span>
+                <span>الوقت المتوقع: {Math.max(1, Math.ceil(questions.length * 1.5))} دقائق</span>
               </div>
               <div className="flex items-center space-x-2">
                 <BarChart3 className="h-4 w-4 text-muted-foreground" />
@@ -312,7 +337,7 @@ export default function SurveyViewer() {
               )}
               <div className="flex items-center space-x-2">
                 <Users className="h-4 w-4 text-muted-foreground" />
-                <span>{survey.completed_responses} ردود</span>
+                <span>{(survey as any).completed_responses ?? survey.total_responses ?? 0} ردود</span>
               </div>
             </div>
 
@@ -331,7 +356,7 @@ export default function SurveyViewer() {
     <div className="min-h-screen bg-gray-50 py-12 px-4">
       <div className="max-w-2xl mx-auto">
         {/* Progress Bar */}
-        {survey.show_progress_bar && (
+        {(survey as any).show_progress_bar !== false && questions.length > 0 && (
           <div className="mb-8">
             <div className="flex items-center justify-between mb-2">
               <span className="text-sm text-muted-foreground">

@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useParams, useSearchParams } from 'react-router-dom'
+import { useQuery } from '@tanstack/react-query'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -19,93 +20,14 @@ import {
 } from 'lucide-react'
 import { cn, formatDate } from '@/lib/utils'
 import { useSubmitResponse } from '@/hooks/useResponses'
-
-
-// Mock survey data
-const mockSurvey = {
-  id: '1',
-  title: 'استطلاع رضا العملاء - Q1 2024',
-  description: 'نقدر وقتك في ملء هذا الاستطلاع. هدفنا هو تحسين خدماتنا بناءً على آرائك القيمة.',
-  welcome_message: 'مرحباً بك في استطلاع رضا العملاء. سيستغرق هذا الاستطلاع حوالي 10 دقائق.',
-  thank_you_message: 'شكراً لك على وقتك! آراؤك مهمة جداً لنا.',
-  survey_type: 'external',
-  client_name: 'شركة النخيل',
-  status: 'active',
-  total_responses: 45,
-  completed_responses: 42,
-  total_views: 67,
-  created_at: '2024-01-15T10:30:00Z',
-  end_date: '2024-02-15T23:59:59Z',
-  estimated_time: '10 دقائق',
-  show_progress_bar: true,
-  has_password: false,
-}
-
-const mockQuestions = [
-  {
-    id: '1',
-    question_text: 'ما هو تقييمك العام لخدماتنا؟',
-    question_type: 'rating',
-    is_required: true,
-    order_index: 1,
-    options: { min: 1, max: 5, labels: ['سيء جداً', 'ممتاز'] }
-  },
-  {
-    id: '2',
-    question_text: 'ما هي الخدمة التي استخدمتها مؤخراً؟',
-    question_type: 'single_choice',
-    is_required: true,
-    order_index: 2,
-    options: {
-      choices: [
-        'الخدمات التقنية',
-        'الدعم الفني',
-        'الاستشارات',
-        'التدريب',
-        'أخرى'
-      ]
-    }
-  },
-  {
-    id: '3',
-    question_text: 'ما هي نقاط القوة في خدماتنا؟ (يمكن اختيار أكثر من خيار)',
-    question_type: 'multiple_choice',
-    is_required: false,
-    order_index: 3,
-    options: {
-      choices: [
-        'سرعة الاستجابة',
-        'جودة الخدمة',
-        'الأسعار المناسبة',
-        'الموظفين المهنيين',
-        'سهولة الوصول',
-        'الدعم المستمر'
-      ]
-    }
-  },
-  {
-    id: '4',
-    question_text: 'ما هي اقتراحاتك لتحسين خدماتنا؟',
-    question_type: 'textarea',
-    is_required: false,
-    order_index: 4,
-    options: {}
-  },
-  {
-    id: '5',
-    question_text: 'هل تنصح الآخرين بخدماتنا؟',
-    question_type: 'yes_no',
-    is_required: true,
-    order_index: 5,
-    options: {}
-  }
-]
+import { getSurveyBySlug } from '@/services/api/survey.service'
+import { getQuestions } from '@/services/api/question.service'
 
 export default function PublicSurvey() {
   const { slug } = useParams()
   const [searchParams] = useSearchParams()
-  const [survey, setSurvey] = useState(mockSurvey)
-  const [questions, setQuestions] = useState(mockQuestions)
+  const [survey, setSurvey] = useState<any>(null)
+  const [questions, setQuestions] = useState<any[]>([])
   const [isPreview, setIsPreview] = useState(false)
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0)
   const [answers, setAnswers] = useState<Record<string, any>>({})
@@ -114,11 +36,28 @@ export default function PublicSurvey() {
 
   const submitResponseMutation = useSubmitResponse()
 
+  const isPreviewParam = !!searchParams.get('data')
+
+  // Fetch the real survey by its public slug (not used in preview mode)
+  const { data: fetchedSurvey, isError: isSurveyError } = useQuery({
+    queryKey: ['public-survey', slug],
+    queryFn: () => getSurveyBySlug(slug as string),
+    enabled: !!slug && !isPreviewParam,
+    retry: false,
+  })
+
+  // Fetch its questions once we know the survey's id
+  const { data: fetchedQuestions, isLoading: isQuestionsLoading } = useQuery({
+    queryKey: ['public-survey-questions', (fetchedSurvey as any)?.id],
+    queryFn: () => getQuestions((fetchedSurvey as any).id),
+    enabled: !!(fetchedSurvey as any)?.id && !isPreviewParam,
+  })
+
   const currentQuestion = questions[currentQuestionIndex]
-  const progress = ((currentQuestionIndex + 1) / questions.length) * 100
+  const progress = questions.length > 0 ? ((currentQuestionIndex + 1) / questions.length) * 100 : 0
 
   useEffect(() => {
-    // Check if this is a preview
+    // Check if this is a preview coming from the survey builder
     const previewData = searchParams.get('data')
     if (previewData) {
       try {
@@ -131,6 +70,20 @@ export default function PublicSurvey() {
       }
     }
   }, [searchParams])
+
+  // Load the real survey + questions for the public answer flow
+  useEffect(() => {
+    if (!isPreviewParam && fetchedSurvey) {
+      setSurvey(fetchedSurvey)
+    }
+  }, [fetchedSurvey, isPreviewParam])
+
+  useEffect(() => {
+    if (!isPreviewParam && fetchedQuestions) {
+      const sorted = [...fetchedQuestions].sort((a: any, b: any) => (a.order_index || 0) - (b.order_index || 0))
+      setQuestions(sorted)
+    }
+  }, [fetchedQuestions, isPreviewParam])
 
 
   const handleAnswerChange = (questionId: string, value: any) => {
@@ -234,7 +187,7 @@ export default function PublicSurvey() {
 
       case 'rating':
         return (
-          <div className="flex justify-center space-x-2">
+          <div className="flex flex-wrap justify-center gap-2">
             {[1, 2, 3, 4, 5].map((rating) => (
               <button
                 key={rating}
@@ -250,6 +203,66 @@ export default function PublicSurvey() {
             ))}
           </div>
         )
+
+      case 'rating_scale': {
+        const min = question.options?.min ?? 1
+        const max = question.options?.max ?? 5
+        const scaleValues = Array.from({ length: max - min + 1 }, (_, i) => min + i)
+        const minLabel = question.options?.labels?.[min]
+        const maxLabel = question.options?.labels?.[max]
+        return (
+          <div className="w-full space-y-3">
+            <div className="flex flex-wrap justify-center gap-2">
+              {scaleValues.map((value) => (
+                <button
+                  key={value}
+                  onClick={() => handleAnswerChange(question.id, value)}
+                  className={`w-12 h-12 rounded-full border-2 flex items-center justify-center transition-colors ${
+                    answer === value
+                      ? 'border-primary bg-primary text-primary-foreground'
+                      : 'border-gray-300 hover:border-primary'
+                  }`}
+                >
+                  {value}
+                </button>
+              ))}
+            </div>
+            {(minLabel || maxLabel) && (
+              <div className="flex items-center justify-between text-sm text-muted-foreground">
+                <span>{minLabel}</span>
+                <span>{maxLabel}</span>
+              </div>
+            )}
+          </div>
+        )
+      }
+
+      case 'nps': {
+        const npsValues = Array.from({ length: 11 }, (_, i) => i)
+        return (
+          <div className="w-full space-y-3">
+            <div className="flex flex-wrap justify-center gap-2">
+              {npsValues.map((value) => (
+                <button
+                  key={value}
+                  onClick={() => handleAnswerChange(question.id, value)}
+                  className={`w-10 h-10 rounded-full border-2 flex items-center justify-center text-sm transition-colors ${
+                    answer === value
+                      ? 'border-primary bg-primary text-primary-foreground'
+                      : 'border-gray-300 hover:border-primary'
+                  }`}
+                >
+                  {value}
+                </button>
+              ))}
+            </div>
+            <div className="flex items-center justify-between text-sm text-muted-foreground">
+              <span>غير محتمل إطلاقاً</span>
+              <span>محتمل جداً</span>
+            </div>
+          </div>
+        )
+      }
 
       case 'single_choice':
         return (
@@ -326,6 +339,37 @@ export default function PublicSurvey() {
   }
 
 
+  // Survey not found (invalid or expired link)
+  if (!isPreviewParam && isSurveyError) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4">
+        <Card className="max-w-md w-full text-center">
+          <CardContent className="pt-6">
+            <div className="mx-auto h-16 w-16 rounded-full bg-red-100 flex items-center justify-center mb-4">
+              <FileText className="h-8 w-8 text-red-600" />
+            </div>
+            <h2 className="text-2xl font-bold mb-2">الاستطلاع غير موجود</h2>
+            <p className="text-muted-foreground">
+              الرابط غير صحيح أو أن الاستطلاع لم يعد متاحاً.
+            </p>
+          </CardContent>
+        </Card>
+      </div>
+    )
+  }
+
+  // Loading state: real survey/questions still in flight, or preview data not parsed yet
+  if (!survey || (!isPreviewParam && isQuestionsLoading && questions.length === 0)) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
+          <p className="text-muted-foreground">جاري تحميل الاستطلاع...</p>
+        </div>
+      </div>
+    )
+  }
+
   if (isCompleted) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4">
@@ -336,7 +380,7 @@ export default function PublicSurvey() {
             </div>
             <h2 className="text-2xl font-bold mb-2">شكراً لك!</h2>
             <p className="text-muted-foreground mb-6">
-              {survey.thank_you_message}
+              {survey.thank_you_message || 'نقدر وقتك في ملء هذا الاستطلاع.'}
             </p>
             <div className="space-y-2 text-sm text-muted-foreground">
               <p>تم حفظ إجاباتك بنجاح</p>
@@ -373,10 +417,10 @@ export default function PublicSurvey() {
               </div>
             )}
             
-            <div className="grid grid-cols-2 gap-4 text-sm">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
               <div className="flex items-center space-x-2">
                 <Clock className="h-4 w-4 text-muted-foreground" />
-                <span>الوقت المتوقع: {survey.estimated_time}</span>
+                <span>الوقت المتوقع: {survey.estimated_time || `${Math.max(1, Math.ceil(questions.length * 1.5))} دقائق`}</span>
               </div>
               <div className="flex items-center space-x-2">
                 <BarChart3 className="h-4 w-4 text-muted-foreground" />
@@ -390,7 +434,7 @@ export default function PublicSurvey() {
               )}
               <div className="flex items-center space-x-2">
                 <Users className="h-4 w-4 text-muted-foreground" />
-                <span>{survey.completed_responses} ردود</span>
+                <span>{survey.completed_responses ?? survey.total_responses ?? 0} ردود</span>
               </div>
             </div>
 

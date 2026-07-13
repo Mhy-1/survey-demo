@@ -73,119 +73,21 @@ export default function ClientTracking({ onExport }: ClientTrackingProps) {
 
   // Transform API data to component format
   const clients: Client[] = clientsData?.map((c: any) => ({
-    id: c.client_name,
-    name: c.client_name,
-    company: c.client_name,
-    email: '',
-    joinDate: '',
-    totalSurveys: c.survey_count || 0,
-    completedSurveys: 0,
-    averageRating: 0,
-    lastActivity: '',
-    status: 'active' as const,
-    improvementPercentage: 0,
-    trend: 'stable' as const
+    id: c.id,
+    name: c.name,
+    company: c.company,
+    email: c.email || '',
+    phone: c.phone,
+    location: c.location,
+    joinDate: c.joinDate || '',
+    totalSurveys: c.totalSurveys || 0,
+    completedSurveys: c.completedSurveys || 0,
+    averageRating: c.averageRating || 0,
+    lastActivity: c.lastActivity || c.lastSurveyDate || '',
+    status: (c.status || 'active') as Client['status'],
+    improvementPercentage: c.improvementPercentage || 0,
+    trend: (c.trend || 'stable') as Client['trend']
   })) || []
-
-  // Mock data for fallback
-  const mockClients: Client[] = [
-    {
-      id: '1',
-      name: 'أحمد السعيد',
-      company: 'شركة الرياض للتجارة',
-      email: 'ahmed@riyadh-trade.com',
-      phone: '+966501234567',
-      location: 'الرياض',
-      joinDate: '2024-01-01',
-      totalSurveys: 2,
-      completedSurveys: 1,
-      averageRating: 4.2,
-      lastActivity: '2024-01-20',
-      status: 'active',
-      improvementPercentage: 15,
-      trend: 'up'
-    },
-    {
-      id: '2',
-      name: 'فاطمة محمد',
-      company: 'مؤسسة جدة للاستثمار',
-      email: 'fatima@jeddah-investment.com',
-      phone: '+966507654321',
-      location: 'جدة',
-      joinDate: '2024-01-05',
-      totalSurveys: 1,
-      completedSurveys: 1,
-      averageRating: 4.5,
-      lastActivity: '2024-01-18',
-      status: 'active',
-      improvementPercentage: 8,
-      trend: 'up'
-    },
-    {
-      id: '3',
-      name: 'محمد العلي',
-      company: 'مجموعة الحلول المتكاملة',
-      email: 'mohammed@integrated-solutions.com',
-      phone: '0505678901',
-      location: 'الدمام',
-      joinDate: '2024-01-08',
-      totalSurveys: 0,
-      completedSurveys: 0,
-      averageRating: 0,
-      lastActivity: '2024-01-12',
-      status: 'inactive',
-      improvementPercentage: 0,
-      trend: 'stable'
-    },
-    {
-      id: '4',
-      name: 'نورا الزهراني',
-      company: 'شركة الابتكار التقني',
-      email: 'nora.alzahrani@tech-innovation.sa',
-      phone: '966-50-456-7890',
-      location: 'أبها',
-      joinDate: '2024-01-10',
-      totalSurveys: 3,
-      completedSurveys: 2,
-      averageRating: 4.7,
-      lastActivity: '2024-01-22',
-      status: 'active',
-      improvementPercentage: 25,
-      trend: 'up'
-    },
-    {
-      id: '5',
-      name: 'خالد المطيري',
-      company: 'مؤسسة الخليج للتطوير',
-      email: 'khalid.almutairi@gulf-development.com',
-      phone: '+966 50 789 0123',
-      location: 'الكويت',
-      joinDate: '2024-01-12',
-      totalSurveys: 1,
-      completedSurveys: 0,
-      averageRating: 0,
-      lastActivity: '2024-01-15',
-      status: 'inactive',
-      improvementPercentage: -5,
-      trend: 'down'
-    },
-    {
-      id: '6',
-      name: 'سارة القحطاني',
-      company: 'شركة الرؤية المستقبلية',
-      email: 'sara.alqahtani@future-vision.org',
-      phone: '966505123456',
-      location: 'الرياض',
-      joinDate: '2024-01-15',
-      totalSurveys: 2,
-      completedSurveys: 2,
-      averageRating: 4.1,
-      lastActivity: '2024-01-21',
-      status: 'active',
-      improvementPercentage: 18,
-      trend: 'up'
-    }
-  ]
 
   const clientProgress: SurveyProgress[] = [
     {
@@ -356,17 +258,17 @@ export default function ClientTracking({ onExport }: ClientTrackingProps) {
       {/* Filters */}
       <Card>
         <CardContent className="p-4">
-          <div className="flex items-center space-x-4">
-            <div className="flex-1">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
+            <div className="flex-1 min-w-0">
               <Input
                 placeholder="بحث ذكي: اسم الشخص، اسم الشركة، الإيميل، رقم الجوال..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="max-w-md"
+                className="w-full sm:max-w-md"
               />
             </div>
             <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger className="w-32">
+              <SelectTrigger className="w-full sm:w-32">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -377,7 +279,7 @@ export default function ClientTracking({ onExport }: ClientTrackingProps) {
               </SelectContent>
             </Select>
             <Select value={trendFilter} onValueChange={setTrendFilter}>
-              <SelectTrigger className="w-32">
+              <SelectTrigger className="w-full sm:w-32">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

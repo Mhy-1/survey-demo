@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
@@ -15,39 +16,40 @@ import {
 } from 'lucide-react'
 import { formatDate } from '@/lib/utils'
 
-// Mock data - replace with actual API calls
+// Mock data - ids match the internal surveys in src/data/mockData.ts so
+// starting/continuing a survey opens the real survey in SurveyViewer.
 const mockAssignedSurveys = [
   {
-    id: '1',
-    title: 'استطلاع رضا الموظفين - Q1 2024',
+    id: 'survey-1',
+    title: 'استطلاع رضا الموظفين 2024',
     description: 'قياس مستوى رضا الموظفين عن بيئة العمل والخدمات المقدمة',
-    department: 'تكنولوجيا المعلومات',
+    department: 'جميع الأقسام',
     status: 'not_started',
-    deadline: '2024-02-15T23:59:59Z',
+    deadline: '2024-12-31T23:59:59Z',
     estimated_time: '10 دقائق',
-    created_at: '2024-01-15T10:30:00Z',
+    created_at: '2024-11-15T10:30:00Z',
   },
   {
-    id: '2',
-    title: 'تقييم الأداء السنوي',
-    description: 'تقييم أداء الموظفين للعام 2024',
+    id: 'survey-5',
+    title: 'التقييم الفصلي للأداء - الربع الرابع',
+    description: 'تقييم الأداء الوظيفي للربع الرابع من عام 2024',
     department: 'جميع الأقسام',
     status: 'in_progress',
-    deadline: '2024-02-20T23:59:59Z',
+    deadline: '2024-12-30T23:59:59Z',
     estimated_time: '15 دقيقة',
-    created_at: '2024-01-20T14:30:00Z',
+    created_at: '2024-12-01T14:30:00Z',
     progress: 60,
   },
   {
-    id: '3',
-    title: 'استطلاع التدريب والتطوير',
-    description: 'تقييم برامج التدريب والتطوير المهني',
-    department: 'الموارد البشرية',
+    id: 'survey-3',
+    title: 'تقييم برنامج التدريب على السلامة المهنية',
+    description: 'قياس مدى فعالية برنامج التدريب الأخير على السلامة المهنية',
+    department: 'العمليات',
     status: 'completed',
-    deadline: '2024-01-25T23:59:59Z',
+    deadline: '2024-11-30T23:59:59Z',
     estimated_time: '8 دقائق',
-    created_at: '2024-01-10T09:15:00Z',
-    completed_at: '2024-01-24T16:30:00Z',
+    created_at: '2024-10-15T09:15:00Z',
+    completed_at: '2024-11-24T16:30:00Z',
   },
 ]
 
@@ -62,6 +64,7 @@ const mockStats = {
 
 export default function EmployeeDashboard() {
   const { t } = useTranslation()
+  const navigate = useNavigate()
   const [assignedSurveys] = useState(mockAssignedSurveys)
   const [stats] = useState(mockStats)
 
@@ -204,14 +207,14 @@ export default function EmployeeDashboard() {
               return (
                 <div
                   key={survey.id}
-                  className="flex items-center justify-between p-4 border rounded-lg hover:bg-muted/50 transition-colors"
+                  className="flex flex-col gap-3 p-4 border rounded-lg hover:bg-muted/50 transition-colors sm:flex-row sm:items-center sm:justify-between"
                 >
-                  <div className="flex items-center gap-4">
-                    <div className="flex-shrink-0">
+                  <div className="flex items-start gap-4 min-w-0">
+                    <div className="flex-shrink-0 mt-1 sm:mt-0">
                       {getStatusIcon(currentStatus)}
                     </div>
-                    <div className="flex-1">
-                      <div className="flex items-center gap-2">
+                    <div className="flex-1 min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
                         <h3 className="font-medium">{survey.title}</h3>
                         <Badge className={getStatusColor(currentStatus)}>
                           {getStatusText(currentStatus)}
@@ -223,7 +226,7 @@ export default function EmployeeDashboard() {
                       <p className="text-sm text-muted-foreground mt-1">
                         {survey.description}
                       </p>
-                      <div className="flex items-center gap-4 mt-2 text-xs text-muted-foreground">
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2 text-xs text-muted-foreground">
                         <span className="flex items-center">
                           <Users className="h-3 w-3 me-1" />
                           {survey.department}
@@ -253,7 +256,7 @@ export default function EmployeeDashboard() {
                       )}
                     </div>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 self-end sm:self-auto shrink-0">
                     {survey.status === 'completed' ? (
                       <div className="text-end">
                         <p className="text-sm text-green-600 font-medium">{t('employeeDashboard.status.completed')}</p>
@@ -265,6 +268,7 @@ export default function EmployeeDashboard() {
                       <Button
                         variant={currentStatus === 'overdue' ? 'destructive' : 'default'}
                         size="sm"
+                        onClick={() => navigate(`/employee/survey/${survey.id}`)}
                       >
                         {currentStatus === 'in_progress' ? t('employeeDashboard.continue') : t('employeeDashboard.startSurvey')}
                       </Button>
@@ -302,18 +306,23 @@ export default function EmployeeDashboard() {
               .map((survey) => (
                 <div
                   key={survey.id}
-                  className="flex items-center justify-between p-4 border rounded-lg bg-green-50/50"
+                  className="flex flex-col gap-3 p-4 border rounded-lg bg-green-50/50 sm:flex-row sm:items-center sm:justify-between"
                 >
-                  <div className="flex items-center gap-4">
-                    <CheckCircle className="h-5 w-5 text-green-600" />
-                    <div>
+                  <div className="flex items-center gap-4 min-w-0">
+                    <CheckCircle className="h-5 w-5 text-green-600 shrink-0" />
+                    <div className="min-w-0">
                       <h3 className="font-medium">{survey.title}</h3>
                       <p className="text-sm text-muted-foreground">
                         {t('employeeDashboard.completedAt')} {formatDate(survey.completed_at || '')}
                       </p>
                     </div>
                   </div>
-                  <Button variant="outline" size="sm">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="self-end sm:self-auto shrink-0"
+                    onClick={() => navigate(`/employee/survey/${survey.id}`)}
+                  >
                     {t('employeeDashboard.viewDetails')}
                   </Button>
                 </div>
