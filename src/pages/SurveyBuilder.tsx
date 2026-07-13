@@ -424,26 +424,26 @@ export default function SurveyBuilder() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div>
           <h1 className="text-3xl font-bold">منشئ الاستطلاعات</h1>
           <p className="text-muted-foreground">
             إنشاء وإدارة الاستطلاعات المتقدمة
           </p>
         </div>
-        <div className="flex items-center space-x-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Badge variant={survey.status === 'draft' ? 'secondary' : 'default'}>
             {survey.status === 'draft' ? 'مسودة' : 'نشط'}
           </Badge>
-          <Button 
-            variant="outline" 
+          <Button
+            variant="outline"
             onClick={handlePreview}
             disabled={!hasValidQuestions()}
           >
             <Eye className="h-4 w-4 mr-2" />
             معاينة
           </Button>
-          <Button 
+          <Button
             onClick={handleSave}
             disabled={!hasValidQuestions()}
           >
@@ -451,8 +451,8 @@ export default function SurveyBuilder() {
             حفظ
           </Button>
           {survey.status === 'draft' && (
-            <Button 
-              onClick={handlePublish} 
+            <Button
+              onClick={handlePublish}
               className="bg-green-600 hover:bg-green-700"
               disabled={!hasValidQuestions()}
             >

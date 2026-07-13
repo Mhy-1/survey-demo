@@ -160,14 +160,14 @@ export default function UserManagement() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 className="text-2xl font-bold">إدارة المستخدمين</h2>
           <p className="text-muted-foreground">
             عرض وإدارة جميع المستخدمين في النظام
           </p>
         </div>
-        <Button>
+        <Button className="self-start sm:self-auto">
           <UserPlus className="h-4 w-4 mr-2" />
           إضافة مستخدم
         </Button>
@@ -257,15 +257,15 @@ export default function UserManagement() {
               users.map((user: any) => (
                 <Card key={user.id} className="hover:shadow-md transition-shadow">
                   <CardContent className="p-4">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center space-x-4 flex-1">
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                      <div className="flex items-center gap-4 flex-1 min-w-0">
                         <div className="flex-shrink-0">
                           <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
                             <User className="h-6 w-6 text-primary" />
                           </div>
                         </div>
                         <div className="flex-1 min-w-0">
-                          <div className="flex items-center space-x-2 mb-1">
+                          <div className="flex flex-wrap items-center gap-2 mb-1">
                             <h3 className="font-semibold text-lg">{user.full_name}</h3>
                             {getRoleBadge(user.role)}
                             {user.is_active ? (
@@ -280,7 +280,7 @@ export default function UserManagement() {
                               </Badge>
                             )}
                           </div>
-                          <div className="flex items-center space-x-4 text-sm text-muted-foreground">
+                          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
                             <div className="flex items-center space-x-1">
                               <Mail className="h-4 w-4" />
                               <span>{user.email}</span>
@@ -292,7 +292,7 @@ export default function UserManagement() {
                           </div>
                         </div>
                       </div>
-                      <div className="flex items-center space-x-2">
+                      <div className="flex items-center gap-2">
                         {user.is_active ? (
                           <Button
                             variant="outline"
@@ -340,11 +340,11 @@ export default function UserManagement() {
 
           {/* Pagination */}
           {pagination.totalPages > 1 && (
-            <div className="flex items-center justify-between mt-6">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mt-6">
               <div className="text-sm text-muted-foreground">
                 عرض {((pagination.page - 1) * pagination.limit) + 1} - {Math.min(pagination.page * pagination.limit, pagination.total)} من {pagination.total} مستخدم
               </div>
-              <div className="flex items-center space-x-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <Button
                   variant="outline"
                   size="sm"

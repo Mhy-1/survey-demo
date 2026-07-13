@@ -322,14 +322,14 @@ export default function AdminDashboard() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-3xl font-bold">{t('adminDashboard.title')}</h1>
           <p className="text-muted-foreground">
             {t('adminDashboard.subtitle')}
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button
@@ -398,12 +398,12 @@ export default function AdminDashboard() {
       {/* Quick Actions */}
       <Card>
         <CardContent className="p-4">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             <div>
               <h3 className="font-medium">{t('adminDashboard.quickActions.title')}</h3>
               <p className="text-sm text-muted-foreground">{t('adminDashboard.quickActions.description')}</p>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <Button
                 variant="outline"
                 onClick={handleCreateSurvey}
@@ -651,14 +651,14 @@ export default function AdminDashboard() {
         <TabsContent value="surveys" className="space-y-6">
           <Card>
             <CardHeader>
-              <div className="flex items-center justify-between">
+              <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
                 <div>
                   <CardTitle>{t('adminDashboard.surveys.title')}</CardTitle>
                   <CardDescription>
                     {t('adminDashboard.surveys.description')}
                   </CardDescription>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
                   <div className="flex items-center gap-2">
                     <Checkbox
                       checked={selectedSurveys.length === filteredSurveys.length && filteredSurveys.length > 0}
@@ -668,15 +668,15 @@ export default function AdminDashboard() {
                       {t('adminDashboard.surveys.selectAll')} ({selectedSurveys.length}/{filteredSurveys.length})
                     </span>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
                     <Input
                       placeholder={t('adminDashboard.surveys.searchPlaceholder')}
                       value={searchTerm}
                       onChange={(e) => setSearchTerm(e.target.value)}
-                      className="w-64"
+                      className="w-full sm:w-64"
                     />
                     <Select value={statusFilter} onValueChange={setStatusFilter}>
-                      <SelectTrigger className="w-32">
+                      <SelectTrigger className="w-full sm:w-32">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -688,7 +688,7 @@ export default function AdminDashboard() {
                       </SelectContent>
                     </Select>
                     <Select value={clientFilter} onValueChange={setClientFilter}>
-                      <SelectTrigger className="w-48">
+                      <SelectTrigger className="w-full sm:w-48">
                         <SelectValue placeholder={t('adminDashboard.filters.byClient')} />
                       </SelectTrigger>
                       <SelectContent>
@@ -707,17 +707,18 @@ export default function AdminDashboard() {
             <CardContent>
               <div className="space-y-4">
                 {filteredSurveys.map((survey) => (
-                  <div key={survey.id} className="flex items-center justify-between p-4 border rounded-lg hover:bg-muted/50 transition-colors">
-                    <div className="flex items-center gap-4">
+                  <div key={survey.id} className="flex flex-col gap-4 p-4 border rounded-lg hover:bg-muted/50 transition-colors lg:flex-row lg:items-center lg:justify-between">
+                    <div className="flex items-start gap-4">
                       <Checkbox
+                        className="mt-1 lg:mt-0"
                         checked={selectedSurveys.includes(survey.id)}
                         onCheckedChange={() => handleSelectSurvey(survey.id)}
                       />
-                      <div className="h-12 w-12 bg-primary/10 rounded-lg flex items-center justify-center">
+                      <div className="hidden h-12 w-12 shrink-0 bg-primary/10 rounded-lg items-center justify-center sm:flex">
                         <FileText className="h-6 w-6 text-primary" />
                       </div>
-                      <div className="flex-1">
-                        <div className="flex items-center space-x-2 mb-1">
+                      <div className="flex-1 min-w-0">
+                        <div className="flex flex-wrap items-center gap-2 mb-1">
                           <h3 className="font-medium">{survey.title}</h3>
                           <Badge variant="outline" className="text-xs">
                             {survey.type === 'internal' ? t('adminDashboard.surveyType.internal') : t('adminDashboard.surveyType.external')}
@@ -729,7 +730,7 @@ export default function AdminDashboard() {
                           )}
                         </div>
                         <p className="text-sm text-muted-foreground mb-2">{survey.description}</p>
-                        <div className="flex items-center space-x-4 text-sm text-muted-foreground">
+                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
                           <div className="flex items-center gap-1">
                             <Users className="h-4 w-4" />
                             <span>{survey.responses}/{survey.target} {t('adminDashboard.surveys.responses')}</span>
@@ -741,11 +742,11 @@ export default function AdminDashboard() {
                         </div>
                       </div>
                     </div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center justify-between gap-2 lg:justify-end">
                       <Badge className={getStatusColor(survey.status)}>
                         {getStatusText(survey.status)}
                       </Badge>
-                      <div className="flex items-center gap-1">
+                      <div className="flex flex-wrap items-center gap-1">
                         <Button
                           variant="ghost"
                           size="icon"
@@ -765,10 +766,7 @@ export default function AdminDashboard() {
                         <Button
                           variant="ghost"
                           size="icon"
-                          onClick={() => {
-                            setSelectedSurveyForSharing(survey.id)
-                            setActiveTab('sharing')
-                          }}
+                          onClick={() => handleShareSurvey(survey.id)}
                           title={t('adminDashboard.actions.share')}
                         >
                           <Share2 className="h-4 w-4" />
@@ -780,14 +778,6 @@ export default function AdminDashboard() {
                           title={t('adminDashboard.actions.analytics')}
                         >
                           <BarChart3 className="h-4 w-4" />
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          onClick={() => handleShareSurvey(survey.id)}
-                          title={t('adminDashboard.actions.share')}
-                        >
-                          <Share2 className="h-4 w-4" />
                         </Button>
                         <Button
                           variant="ghost"

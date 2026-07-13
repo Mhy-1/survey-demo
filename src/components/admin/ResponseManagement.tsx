@@ -340,14 +340,14 @@ export default function ResponseManagement({ surveyId, onExport }: ResponseManag
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 className="text-2xl font-bold">إدارة الردود</h2>
           <p className="text-muted-foreground">
             عرض وإدارة ردود الاستطلاعات
           </p>
         </div>
-        <div className="flex items-center space-x-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Badge variant="outline" className="text-sm">
             <Users className="h-3 w-3 mr-1" />
             {responses.length} رد
@@ -445,14 +445,14 @@ export default function ResponseManagement({ surveyId, onExport }: ResponseManag
         <TabsContent value="list" className="space-y-6">
           <Card>
             <CardHeader>
-              <div className="flex items-center justify-between">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <CardTitle>الردود</CardTitle>
                   <CardDescription>
                     عرض وإدارة جميع الردود
                   </CardDescription>
                 </div>
-                <div className="flex items-center space-x-2">
+                <div className="flex items-center gap-2">
                   <Checkbox
                     checked={selectedResponses.length === filteredResponses.length && filteredResponses.length > 0}
                     onCheckedChange={handleSelectAll}
@@ -503,14 +503,14 @@ export default function ResponseManagement({ surveyId, onExport }: ResponseManag
                       filteredResponses.map((response) => (
                         <Card key={response.id} className="hover:shadow-md transition-shadow">
                     <CardContent className="p-4">
-                      <div className="flex items-start justify-between">
-                        <div className="flex items-start space-x-4">
+                      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                        <div className="flex items-start gap-4 min-w-0">
                           <Checkbox
                             checked={selectedResponses.includes(response.id)}
                             onCheckedChange={() => handleSelectResponse(response.id)}
                           />
-                          <div className="flex-1">
-                            <div className="flex items-center space-x-3 mb-2">
+                          <div className="flex-1 min-w-0">
+                            <div className="flex flex-wrap items-center gap-2 mb-2">
                               <div className="flex items-center space-x-2">
                                 {getStatusIcon(response.status)}
                                 <span className="font-medium">{response.respondentName}</span>
@@ -585,11 +585,11 @@ export default function ResponseManagement({ surveyId, onExport }: ResponseManag
 
                   {/* Pagination */}
               {pagination.totalPages > 1 && (
-                <div className="flex items-center justify-between mt-6">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mt-6">
                   <div className="text-sm text-muted-foreground">
                     عرض {((pagination.page - 1) * pagination.limit) + 1} - {Math.min(pagination.page * pagination.limit, pagination.total)} من {pagination.total} رد
                   </div>
-                  <div className="flex items-center space-x-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <Button
                       variant="outline"
                       size="sm"
@@ -598,7 +598,7 @@ export default function ResponseManagement({ surveyId, onExport }: ResponseManag
                     >
                       السابق
                     </Button>
-                    <div className="flex items-center space-x-1">
+                    <div className="flex flex-wrap items-center gap-1">
                       {Array.from({ length: Math.min(5, pagination.totalPages) }, (_, i) => {
                         const pageNum = i + 1
                         return (
