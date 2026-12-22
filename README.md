@@ -1,6 +1,12 @@
-# AMSteel Survey System - Demo
+# Survey Demo
 
-A demonstration version of the AMSteel Survey Management System. This is a fully functional frontend application that runs with mock data - no backend server required.
+An Arabic survey builder built with React, TypeScript and TanStack Query. The demo uses a mock service for survey lists, questions and responses.
+
+[Open the demo](https://survey-demo-wine.vercel.app/) · [Inspect the survey hook](src/hooks/useSurveys.ts) · [Read the query tests](src/hooks/__tests__/useSurveys.test.tsx)
+
+## How the demo works
+
+The [service layer](src/services/api/survey.service.ts) delegates to a [mock API](src/services/mockApi.ts). The hook tests check a successful response and a failed request with automatic retries turned off.
 
 ## Demo Credentials
 
@@ -39,7 +45,7 @@ A demonstration version of the AMSteel Survey Management System. This is a fully
 
 ```bash
 # Clone the repository
-git clone https://github.com/msharydajam/survey-demo.git
+git clone https://github.com/Mhy-1/survey-demo.git
 cd survey-demo
 
 # Install dependencies
@@ -51,6 +57,14 @@ npm run dev
 
 The app will be available at `http://localhost:5173`
 
+### Test the survey list
+
+```sh
+npm run test -- --run src/hooks/__tests__/useSurveys.test.tsx
+```
+
+The linked test mocks the service. It exercises the hook’s response to a rejected request.
+
 ### Build for Production
 
 ```bash
@@ -61,11 +75,7 @@ The production build will be in the `dist/` directory.
 
 ## Deployment to Vercel
 
-### Option 1: One-Click Deploy
-
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/msharydajam/survey-demo)
-
-### Option 2: Manual Deployment
+### Option 1: Manual Deployment
 
 1. Install Vercel CLI:
 ```bash
@@ -82,7 +92,7 @@ vercel
 vercel domains add survey.lab.mdajam.com
 ```
 
-### Option 3: Connect GitHub Repository
+### Option 2: Connect GitHub Repository
 
 1. Go to [Vercel Dashboard](https://vercel.com/dashboard)
 2. Click "Add New" > "Project"
