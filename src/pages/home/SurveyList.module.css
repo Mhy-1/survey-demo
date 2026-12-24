@@ -1,0 +1,38 @@
+.list {
+  border-block-start: 1px solid var(--line);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 16px 28px;
+  padding-block: 20px;
+  border-block-end: 1px solid var(--line);
+}
+
+.about {
+  flex: 1;
+}
+
+.row h3 {
+  font-size: 1.0625rem;
+}
+
+.row p {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+@media (max-width: 900px) {
+  .row {
+    flex-wrap: wrap;
+  }
+
+  .about {
+    flex: 1 1 240px;
+  }
+
+  .row > :last-child {
+    flex: 1 1 100%;
+  }
+}

@@ -1,0 +1,69 @@
+.review {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+  padding-block: 28px;
+  border-block-start: 1px solid var(--line);
+}
+
+.review:first-child {
+  padding-block-start: 0;
+  border-block-start: 0;
+}
+
+.head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px 24px;
+  inline-size: 100%;
+}
+
+.head h3 {
+  font-size: 1.125rem;
+}
+
+.changes {
+  display: grid;
+  gap: 14px;
+  color: var(--muted);
+}
+
+.what {
+  color: var(--ink);
+}
+
+.values {
+  display: grid;
+  gap: 4px;
+  margin-block: 6px;
+}
+
+.values > div {
+  display: grid;
+  grid-template-columns: 80px 1fr;
+  gap: 12px;
+}
+
+.values dt {
+  font-size: 0.8125rem;
+}
+
+.values dd {
+  color: var(--ink);
+}
+
+.undo {
+  margin-block-start: -6px;
+  margin-inline-start: -12px;
+}
+
+.outcome {
+  font-weight: 500;
+}
+
+@media (max-width: 560px) {
+  .head {
+    flex-direction: column-reverse;
+  }
+}

@@ -1,0 +1,143 @@
+@import '@fontsource-variable/alexandria/wght.css';
+@import '@fontsource-variable/handjet/wght.css';
+
+:root {
+  /* Cloth: the dyed ground that carries stored answers. */
+  --cloth: #17213f;
+  --cloth-raised: #212d52;
+  --cloth-line: #35426c;
+  --cloth-text: #eef2fb;
+  --cloth-muted: #b0bcda;
+
+  /* Desk: where the work happens. */
+  --desk: #f4f6f9;
+  --sheet: #ffffff;
+  --line: #dbe0ea;
+  --line-strong: #8590a8;
+  --ink: #18203a;
+  --muted: #535d78;
+  --tint: #e9eef8;
+  --danger: #a3214a;
+
+  /* One hue per comparable result: one set for the desk, one for the cloth. */
+  --series-0: #2f56a6;
+  --series-1: #c2335c;
+  --series-2: #b07a10;
+  --series-3: #6b7389;
+
+  --sans: 'Alexandria Variable', system-ui, sans-serif;
+  --stitched: 'Handjet Variable', var(--sans);
+
+  --radius: 10px;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --edge: clamp(16px, 4vw, 56px);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--desk);
+  color: var(--ink);
+  font: 350 0.9375rem / 1.6 var(--sans);
+  accent-color: var(--series-0);
+  -webkit-text-size-adjust: 100%;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+body {
+  margin: 0;
+  min-inline-size: 320px;
+}
+
+#root {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 100dvh;
+}
+
+main {
+  flex: 1;
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+ol,
+dl,
+dd,
+figure {
+  margin: 0;
+  padding: 0;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-weight: 600;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: var(--series-0);
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+
+table {
+  border-collapse: collapse;
+}
+
+summary {
+  cursor: pointer;
+}
+
+::selection {
+  background: var(--series-0);
+  color: #fff;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus, var(--series-0));
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

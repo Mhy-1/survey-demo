@@ -1,0 +1,25 @@
+.published,
+.summaryOnly {
+  margin-block-start: 24px;
+  padding: 14px 18px;
+  border-radius: var(--radius);
+  background: var(--cloth-raised);
+}
+
+.published strong {
+  font-weight: 600;
+}
+
+.empty p,
+.retired > p {
+  margin-block-start: 4px;
+  color: var(--muted);
+}
+
+.retired {
+  margin-block-start: 56px;
+}
+
+.retired > p {
+  margin-block-end: 28px;
+}
