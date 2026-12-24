@@ -1,41 +1,26 @@
-import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
-import path from 'path'
+import { defineConfig } from 'vitest/config'
+import vercel from './vercel.json' with { type: 'json' }
 
-// https://vitejs.dev/config/
+// Preview, and so every browser test, answers with the headers of the deployed site.
+const everyPage = vercel.headers.find(({ source }) => source === '/(.*)')
+if (!everyPage) throw new Error('vercel.json has no headers for every page')
+
 export default defineConfig({
   plugins: [react()],
-  resolve: {
-    alias: {
-      "@": path.resolve(__dirname, "./src"),
-    },
-  },
   build: {
-    // Enable code splitting
-    rollupOptions: {
+    assetsInlineLimit: 0,
+    rolldownOptions: {
       output: {
-        manualChunks: {
-          // Split vendor chunks
-          'react-vendor': ['react', 'react-dom', 'react-router-dom'],
-          'ui-vendor': ['@radix-ui/react-dialog', '@radix-ui/react-dropdown-menu', '@radix-ui/react-select'],
-          'query-vendor': ['@tanstack/react-query'],
-          'chart-vendor': ['recharts'],
-        },
-      },
-    },
-    // Optimize chunk size
-    chunkSizeWarningLimit: 1000,
-    // Enable minification
-    minify: 'terser',
-    terserOptions: {
-      compress: {
-        drop_console: true, // Remove console.log in production
-        drop_debugger: true,
+        // Libraries change rarely, so returning visitors keep them cached across releases.
+        codeSplitting: { groups: [{ name: 'libraries', test: /node_modules/ }] },
       },
     },
   },
-  // Performance optimizations
-  optimizeDeps: {
-    include: ['react', 'react-dom', 'react-router-dom', '@tanstack/react-query'],
+  preview: {
+    headers: Object.fromEntries(everyPage.headers.map(({ key, value }) => [key, value])),
+  },
+  test: {
+    include: ['src/**/*.test.ts'],
   },
 })

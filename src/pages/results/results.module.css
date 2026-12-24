@@ -1,0 +1,281 @@
+.question {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 8fr);
+  gap: 20px 56px;
+  padding-block: 36px;
+  border-block-start: 1px solid var(--line);
+}
+
+.question:first-of-type {
+  padding-block-start: 0;
+  border-block-start: 0;
+}
+
+.question > header h3 {
+  font-size: 1.125rem;
+  line-height: 1.4;
+}
+
+.question > header p {
+  margin-block-start: 6px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.panels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 28px 48px;
+}
+
+.panel {
+  --hue: var(--series-0);
+}
+
+.panel[data-series='1'] {
+  --hue: var(--series-1);
+}
+
+.panel[data-series='2'] {
+  --hue: var(--series-2);
+}
+
+.panel[data-series='3'] {
+  --hue: var(--series-3);
+}
+
+.panelHead {
+  display: flex;
+  gap: 12px;
+  margin-block-end: 18px;
+}
+
+.letter {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 26px;
+  block-size: 40px;
+  border-radius: 13px;
+  background: var(--hue);
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.panel h4 {
+  font-size: 0.9375rem;
+}
+
+.panelHead p {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.question > header .reason {
+  display: flex;
+  gap: 10px;
+  margin-block-start: 14px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 500;
+}
+
+.reason svg {
+  flex: none;
+  margin-block-start: 1px;
+}
+
+.wording,
+.quiet {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.wording {
+  margin-block-end: 14px;
+}
+
+.bars {
+  container: bars / inline-size;
+  display: grid;
+  gap: 12px;
+  margin-block-end: 10px;
+}
+
+.bar {
+  display: grid;
+  grid-template: 'label value' 'track track' / 1fr auto;
+  align-items: center;
+  gap: 5px 16px;
+  font-size: 0.875rem;
+}
+
+.track {
+  grid-area: track;
+}
+
+.barHint {
+  grid-column: 1 / -1;
+}
+
+@container bars (min-width: 560px) {
+  .bar {
+    grid-template: 'label track value' / minmax(180px, 2fr) 5fr 84px;
+    gap: 0 20px;
+  }
+
+  .bar .barHint {
+    grid-column: 2 / -1;
+  }
+}
+
+.barValue {
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.barValue span {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.track {
+  display: block;
+  block-size: 10px;
+  border-radius: 0 4px 4px 0;
+  background: #e6eaf2;
+}
+
+[dir='rtl'] .track,
+[dir='rtl'] .fill {
+  border-radius: 4px 0 0 4px;
+}
+
+.fill {
+  display: block;
+  block-size: 100%;
+  border-radius: 0 4px 4px 0;
+  background: var(--hue);
+  transition: inline-size 320ms var(--ease);
+}
+
+.barHint {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.average strong {
+  font-size: 1.375rem;
+  font-weight: 600;
+}
+
+.average {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.average strong {
+  color: var(--ink);
+}
+
+.columns {
+  display: flex;
+  align-items: flex-end;
+  max-inline-size: 460px;
+  margin-block-start: 12px;
+}
+
+.columns li {
+  display: grid;
+  flex: 1;
+  justify-items: center;
+}
+
+.columnCount {
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.column {
+  inline-size: min(100% - 4px, 24px);
+  min-block-size: 1px;
+  border-radius: 4px 4px 0 0;
+  background: var(--hue);
+  transition: block-size 320ms var(--ease);
+}
+
+.columnValue {
+  justify-self: stretch;
+  padding-block-start: 5px;
+  border-block-start: 1px solid var(--line-strong);
+  font-size: 0.8125rem;
+  text-align: center;
+}
+
+.ends {
+  display: flex;
+  justify-content: space-between;
+  max-inline-size: 460px;
+  margin-block-start: 2px;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.comments {
+  margin-block-end: 14px;
+}
+
+.comments li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding-block: 10px;
+  border-block-start: 1px solid var(--line);
+}
+
+.comments li:first-child {
+  border-block-start: 0;
+  padding-block-start: 0;
+}
+
+.comments p {
+  flex: 1;
+}
+
+.comments bdi {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.uncounted {
+  margin-block-start: 14px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--tint);
+  font-size: 0.8125rem;
+}
+
+.notes {
+  display: grid;
+  gap: 4px;
+  margin-block-start: 14px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.notes strong {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+@media (max-width: 860px) {
+  .question {
+    grid-template-columns: 1fr;
+  }
+}

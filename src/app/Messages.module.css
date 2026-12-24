@@ -1,0 +1,15 @@
+.message {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  padding-block: 96px 120px;
+}
+
+.message h1 {
+  font-size: 1.75rem;
+}
+
+.message p {
+  color: var(--muted);
+  margin-block-end: 12px;
+}

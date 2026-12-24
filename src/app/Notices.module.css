@@ -1,0 +1,17 @@
+.notice {
+  background: #d9e4fb;
+  color: var(--ink);
+}
+
+.notice > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding-block: 10px;
+}
+
+.notice p {
+  flex: 1 1 280px;
+  font-weight: 500;
+}

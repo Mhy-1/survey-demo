@@ -1,0 +1,42 @@
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  align-items: start;
+  gap: 40px 56px;
+}
+
+.about {
+  display: grid;
+  gap: 16px;
+  margin-block-end: 40px;
+}
+
+.language {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.questions {
+  display: grid;
+  gap: 10px;
+  margin-block: 14px 16px;
+}
+
+.removed {
+  margin-block-start: 40px;
+}
+
+.removed li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-block: 10px;
+  border-block-end: 1px solid var(--line);
+}
+
+@media (max-width: 1060px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

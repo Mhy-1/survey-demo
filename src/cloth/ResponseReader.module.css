@@ -1,0 +1,92 @@
+.sheet {
+  --focus: var(--series-0);
+  position: fixed;
+  inset-block: 0;
+  inset-inline: auto 0;
+  display: flex;
+  flex-direction: column;
+  inline-size: min(480px, 100vw);
+  max-inline-size: none;
+  block-size: 100dvh;
+  max-block-size: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--sheet);
+  color: var(--ink);
+  animation: slide 280ms var(--ease);
+}
+
+.sheet::backdrop {
+  background: rgb(12 18 38 / 55%);
+}
+
+@keyframes slide {
+  from {
+    clip-path: inset(0 0 0 40%);
+  }
+}
+
+.body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px 28px;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.header h2 {
+  font-size: 1.375rem;
+}
+
+.meta {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.late {
+  margin-block-start: 16px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: var(--tint);
+  font-size: 0.875rem;
+}
+
+.answers {
+  margin-block: 20px;
+}
+
+.answers > div {
+  padding-block: 14px;
+  border-block-start: 1px solid var(--line);
+}
+
+.answers dt {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.answers dd {
+  margin-block-start: 2px;
+  font-weight: 500;
+}
+
+.answers dd.gap {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.footer {
+  display: flex;
+  gap: 10px;
+  padding: 14px 28px;
+  border-block-start: 1px solid var(--line);
+}
+
+.footer button {
+  flex: 1;
+}
